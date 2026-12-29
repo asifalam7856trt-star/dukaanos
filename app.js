@@ -1,84 +1,132 @@
-let total = 0;
-let products = [];
+
+const $ = id => document.getElementById(id);
+
+let billItems = [];
+let savedBills = JSON.parse(localStorage.getItem("dukaanos_bills") || "[]");
 
 function addProduct() {
-  const name = document.getElementById("name").value.trim();
-  const qty = Number(document.getElementById("qty").value);
-  const price = Number(document.getElementById("price").value);
+  const name = $("name").value.trim();
+  const qty = Number($("qty").value);
+  const price = Number($("price").value);
 
-  if (!name || qty <= 0 || price < 0 || !Number.isFinite(qty) || !Number.isFinite(price)) {
+  if (!name || qty <= 0 || price <= 0) {
     alert("Product name, quantity aur price sahi bharo.");
     return;
   }
 
-  const amount = qty * price;
-
-  products.push({
-    name: name,
-    qty: qty,
-    price: price,
-    amount: amount
+  billItems.push({
+    name,
+    qty,
+    price,
+    total: qty * price
   });
 
-  total += amount;
+  $("name").value = "";
+  $("qty").value = "";
+  $("price").value = "";
 
-  showProducts();
-
-  document.getElementById("name").value = "";
-  document.getElementById("qty").value = "";
-  document.getElementById("price").value = "";
+  renderBill();
 }
 
-function showProducts() {
-  const list = document.getElementById("items");
+function renderBill() {
+  const list = $("items");
   list.innerHTML = "";
 
-  products.forEach(product => {
+  billItems.forEach((item, index) => {
     const li = document.createElement("li");
     li.textContent =
-      product.name + " × " +
-      product.qty + " = ₹" +
-      product.amount.toFixed(2);
+      `${item.name} × ${item.qty} = ₹${item.total.toFixed(2)} `;
 
+    const remove = document.createElement("button");
+    remove.textContent = "Remove";
+    remove.onclick = () => {
+      billItems.splice(index, 1);
+      renderBill();
+    };
+
+    li.appendChild(remove);
     list.appendChild(li);
   });
 
-  document.getElementById("total").textContent =
-    total.toFixed(2);
+  const total = billItems.reduce((sum, item) => sum + item.total, 0);
+  $("total").textContent = total.toFixed(2);
 }
 
 function saveBill() {
-  if (products.length === 0) {
+  if (billItems.length === 0) {
     alert("Pehle product add karo.");
     return;
   }
 
-  const bills = JSON.parse(
-    localStorage.getItem("dukaanos_bills") || "[]"
-  );
+  const total = billItems.reduce((sum, item) => sum + item.total, 0);
 
-  bills.push({
-    date: new Date().toLocaleString(),
-    products: products,
-    total: total
-  });
+  const bill = {
+    id: Date.now(),
+    date: new Date().toLocaleString("en-IN"),
+    items: [...billItems],
+    total
+  };
 
-  localStorage.setItem(
-    "dukaanos_bills",
-    JSON.stringify(bills)
-  );
+  savedBills.push(bill);
+  localStorage.setItem("dukaanos_bills", JSON.stringify(savedBills));
 
-  alert("Bill save ho gaya!");
+  alert("Bill successfully saved!");
 
-  products = [];
-  total = 0;
-  showProducts();
+  billItems = [];
+  renderBill();
 }
 
 function showSavedBills() {
-  const bills = JSON.parse(
-    localStorage.getItem("dukaanos_bills") || "[]"
-  );
+  if (savedBills.length === 0) {
+    alert("Abhi koi saved bill nahi hai.");
+    return;
+  }
 
-  alert("Total saved bills: " + bills.length);
+  const details = savedBills.map((bill, index) =>
+    `${index + 1}. ${bill.date}\nTotal: ₹${bill.total.toFixed(2)}`
+  ).join("\n\n");
+
+  alert("SAVED BILLS\n\n" + details);
 }
+
+// Voice input button
+const voiceButton = document.createElement("button");
+voiceButton.textContent = "🎤 Voice se product add karo";
+voiceButton.type = "button";
+voiceButton.style.margin = "10px 0";
+
+$("items").parentNode.insertBefore(voiceButton, $("items"));
+
+voiceButton.onclick = () => {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Is browser mein voice input supported nahi hai.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "hi-IN";
+  recognition.interimResults = false;
+
+  recognition.onresult = event => {
+    const spoken = event.results[0][0].transcript;
+    const confirmText = prompt(
+      "Suni hui baat check karo. Product, quantity aur price likho:",
+      spoken
+    );
+
+    if (confirmText) {
+      alert("Ab product details manually fill karke Add Product dabao.");
+    }
+  };
+
+  recognition.onerror = () => {
+    alert("Voice input nahi chala. Dobara try karo.");
+  };
+
+  recognition.start();
+};
+
+renderBill();
