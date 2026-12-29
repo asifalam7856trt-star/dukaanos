@@ -3,49 +3,49 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#172554">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./styles.css">
 <title>DukaanOS</title>
-<style>
-body{font-family:Arial;background:#f1f5f9;margin:0;color:#172554}
-header{background:#172554;color:white;padding:22px;text-align:center}
-main{max-width:500px;margin:20px auto;padding:15px}
-.card{background:white;padding:20px;border-radius:14px}
-input{width:100%;padding:13px;margin:8px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:8px}
-button{background:#1d4ed8;color:white;border:0;padding:13px;border-radius:8px;width:100%;margin-top:10px}
-#total{font-size:23px;font-weight:bold}
-</style>
 </head>
+
 <body>
-<header><h1>DukaanOS</h1><p>Simple Shop Management</p></header>
+
+<header>
+  <h1>DukaanOS</h1>
+  <p>Smart Shop Management</p>
+</header>
+
 <main>
-<div class="card">
-<h2>New Bill</h2>
-<input id="name" placeholder="Product name">
-<input id="qty" type="number" placeholder="Quantity">
-<input id="price" type="number" placeholder="Price">
-<button onclick="add()">Add Product</button>
-<h3>Bill Total: ₹<span id="total">0</span></h3>
-<ul id="items"></ul>
-</div>
+  <div class="card">
+    <h2>New Bill</h2>
+
+    <label>Product Name</label>
+    <input id="name" type="text" placeholder="Enter product name">
+
+    <label>Quantity</label>
+    <input id="qty" type="number" placeholder="Enter quantity">
+
+    <label>Price (₹)</label>
+    <input id="price" type="number" placeholder="Enter price">
+
+    <button onclick="addProduct()">Add Product</button>
+
+    <h3>Bill Items</h3>
+    <ul id="items"></ul>
+
+    <h2>Total: ₹<span id="total">0.00</span></h2>
+
+    <button onclick="saveBill()">Save Bill</button>
+    <button onclick="showSavedBills()">Saved Bills</button>
+  </div>
 </main>
-<script>
-let total=0;
-function add(){
-let n=document.getElementById('name').value;
-let q=Number(document.getElementById('qty').value);
-let p=Number(document.getElementById('price').value);
-if(!n||q<=0||p<0||!Number.isFinite(q)||!Number.isFinite(p)){
-alert('Please enter valid details');return;
-}
-let amount=q*p;
-total+=amount;
-let li=document.createElement('li');
-li.textContent=n+' × '+q+' = ₹'+amount;
-document.getElementById('items').appendChild(li);
-document.getElementById('total').textContent=total;
-document.getElementById('name').value='';
-document.getElementById('qty').value='';
-document.getElementById('price').value='';
-}
-</script>
+
+<footer>
+  DukaanOS © 2026
+</footer>
+
+<script src="./app.js"></script>
+
 </body>
 </html>
